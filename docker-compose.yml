@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  photosim-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: photosim-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - photosim-network
+
+  photosim-frontend:
+    image: nginx:alpine
+    container_name: photosim-frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - photosim-backend
+    restart: unless-stopped
+    networks:
+      - photosim-network
+
+networks:
+  photosim-network:
+    driver: bridge
+
+volumes:
+  data:
